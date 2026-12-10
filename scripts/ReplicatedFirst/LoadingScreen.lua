@@ -1,0 +1,1 @@
+script:WaitForChild("GameIntro").Parent = game:GetService('Players').LocalPlayer:WaitForChild("PlayerGui")

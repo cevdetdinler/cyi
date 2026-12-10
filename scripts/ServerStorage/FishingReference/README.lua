@@ -1,0 +1,15 @@
+-- FISHING REFERENCE - ported from "bridge to easter" (placeId 113637886343013).
+--
+-- NOTHING HERE RUNS. Every script is disabled and ServerStorage executes nothing.
+--
+-- Scripts/RodRunner_Client          the rod: cast, charge, bite, reel. Client-side. The heart of it.
+-- Scripts/Gameplay_Server_REFERENCE their ENTIRE server script. Fishing lives in Communication.Fish
+--                                   (OnServerInvoke) and RollFish; the rest is their upgrades,
+--                                   merchants and world travel and does not belong here.
+-- Scripts/FishermanRunner           the auto-fishing Fisherman NPC, client side.
+-- Scripts/Dependencies              their framework modules the above lean on. Read for behaviour,
+--                                   do not require - RIVET has its own equivalents.
+-- Remotes                           their remote names, for reference only.
+--
+-- The assets, sounds, UI, tool and world pieces are in ReplicatedStorage.Assets.GAME.Fishing.
+return nil

@@ -1,0 +1,151 @@
+-- RIVET
+-- RIVET is a roblox framework designed to be easily adapted to any game genre to be able to rapidly prototype and deploy games. 
+-- Naming (TypeCase)
+-- Variables: PascalCase (TypeCase). Example: PlayerData, LoadoutName, MatchResult
+-- Functions: PascalCase. Example: ApplyDamage, SpawnPlayer, GetLoadout
+-- Module tables: PascalCase. Example: WeaponService, MatchService
+-- No camelCase
+-- No snake_case
+-- Services locals: PascalCase (Players, ReplicatedStorage, CollectionService)
+--
+---- GENERAL RULES
+--	- Do NOT use "Service" unless it is a true global system.
+--	- Do NOT use "Utils" as a dumping ground.
+--	- Do NOT mix responsibilities (split Service / Controller / Manager if needed).
+--	- If it doesn't clearly fit a category, use a feature-specific name with no suffix.
+--	- Module name must imply ownership and usage without reading the code.
+--  - When editing RIVET/Framework modules, if the scripts functions expanded past its original suffix description, change its suffix to reflect its new purpose ie going from Utils to Manager. 
+--
+-- File naming
+-- Server scripts end with .server.lua
+-- Client scripts end with .client.lua
+-- Modules end with .lua
+--
+-- Style
+-- For comments, leave hints for other developers looking in on framework code so they know whats going on, for systems like utils, helpers, controllers etc, leave a comment block at the top of the code explaining the entire API of the module.
+-- No debug prints
+-- Use early returns
+-- Keep functions small and single-purpose
+-- No making RemoteEvent or BindableEvent instances at runtime. Create the remote via MCP and place it in the respective folder
+-- Any RemoteEvents, RemoteFunctions ETC go in ReplicatedStorage.Communication into its respective folder, if used for the framework/RIVET, in RIVET, if used for the game, in GAME. a reminder that the GAME folder gets cleared between games.
+-- SOUNDS: RIVET framework SFX live in SoundService.SFX.RIVET (themed subfolders, e.g. UI, CommonSFX,
+--   Economy, Progression, Character, Impact, Alerts, Other). Do NOT delete sounds under SFX.RIVET -
+--   the RIVET system references them by name and they are a reusable library kept between games. Any
+--   sound the RIVET framework plays MUST live somewhere under SFX.RIVET. Game code MAY use RIVET SFX,
+--   but any sound added during GAME MODE / game editing goes in SoundService.SFX.GAME (wiped per
+--   game), never in SFX.RIVET. SFX lookups are recursive by name, so keep sound Names unique across
+--   SFX subfolders to avoid ambiguous matches.
+-- Never modify default.project.json unless explicitly told to
+-- The GS folders under src/server, src/client, and src/shared are for this game's mode-specific code (Fruit pickup, driving cars etc, )
+-- Shared framework utilities stay outside GS
+-- For every meaningful RIVET/framework change OR any edit to AGENT_RULES_RVT, add an entry to
+-- Server.RIVET_OVERVIEW.RIVET_CHANGELOG with version number, date, collaborator name, agent name,
+-- and edits made, then bump the RIVET version in Server.RIVET_OVERVIEW. Version format: X.Y.Z
+-- (X=RIVET, Y=major rewrite, Z=small tweak; bump Z for small tweaks, Y for major rewrites).
+-- Documentation/rules-only edits still count. If the collaborator name is unknown, ask before
+-- finalizing the changelog entry.
+-- For every meaningful GAME change, add an entry to Server.GAME_OVERVIEW.GAME_CHANGELOG with version number, date, collaborator name, agent name, and edits made. Version format: pre-release/release.major.patch (first number flips to 1 at release, middle number is major versions, last number is small fixes). If the collaborator name is unknown, ask before finalizing the changelog entry.
+--
+-- CODE PLACEMENT
+-- code blocks that are repetitive should be turned into RIVET/Framework items
+-- you may make changes to RIVET/Framework items as long as you ask the user first. always notify the user that RIVET code has been manipulated.  
+-- In GAME MODE, if a game task exposes a RIVET/framework bug or blocker, do not patch framework code immediately.
+-- Explain the exact RIVET issue, propose the smallest targeted patch, and ask for user approval before editing RIVET files.
+-- Once approved, keep the RIVET patch scoped to the described issue and clearly state that RIVET code was modified.
+-- under Shared, Server, and Client are two folders, GAME and RIVET. RIVET is for framework code, and GAME is for code that is game specific and is designed to be deleted/emptied when starting a new project
+-- Under Shared and Server there are folders called CONFIG, these are for stuff that doesnt fit in RIVET or GAME, for example stuff that belongs in the framework, but gets modified per game like item data or balancing numbers.
+-- A reminder that the RIVET folders are designed to not be touched between games, purely a framework of tools for game code, and that GAME folders are wiped between games, so anything that needs to be edited per game, but always shouuld exist, goes in the CONFIG folders
+-- When placing scripts, make sure they are oganized correctly in the folder tree, if no suitable folder exists, create the category. 
+
+
+-- Roblox rules
+-- Server authoritative. Never trust client input
+-- Validate all RemoteEvent and RemoteFunction args and ownership
+-- Shared config only in ReplicatedStorage/Shared
+-- Use CollectionService tags for world objects
+-- Never use tweens on the server side, always stream to the client for tweens
+-- Lua: In for-in loops over tables (including :GetChildren()), always use an explicit iterator: pairs(...) or ipairs(...)
+-- When requiring client-sided modules, make sure to access what is loaded into the player and not what is in StarterPlayerScripts
+-- When coding UI buttons, make sure to use MenuController.ButtonColor and MenuController.Buttonize
+-- Do not edit scripts or files while in Test/Play mode
+--
+
+-- MODULE NAMING RULES
+--	- Service → Long-lived singleton system with state and public API. Initializes once, used globally.
+--	- Controller → Client-side orchestrator. Handles UI, input, camera. Calls Services, no core logic.
+--	- Manager → Owns and tracks a collection of instances. Handles create/destroy/lookup.
+--	- Utils → Stateless helper functions only. No state, no lifecycle, no side effects.
+--	- Handler → Handles a specific event/flow. Narrow scope, not global.
+--	- Factory → Creates and configures objects. No persistent state.
+--	- No suffix = feature-specific logic when no standard role fits
+
+-- LOCAL SCRIPTS
+--	- Bootstrap = startup entrypoint that wires systems together, calls Init/Start, and then gets out of the way
+--	- Client = player-facing runtime script when it is the main entry for a feature on the client
+--	- Controller = only if the script/module is actively orchestrating client behavior, not just starting it
+--	- View = purely visual/presentation logic for a GUI or scene
+--	- Animator = only for animation-driving logic
+--	- Listener = passive event subscriber that reacts to signals/remotes/tags
+--	- Do NOT name a LocalScript "Service" unless it is actually requiring and starting a service module; the script itself is just an entrypoint
+
+-- SERVER SCRIPTS
+--	- Bootstrap = server startup entrypoint that initializes server systems
+--	- Server = main runtime entry for a server feature
+--	- Listener = passive server event subscriber
+--	- Processor = transforms/validates/handles queued requests or jobs
+--	- Worker = repeated background task or isolated execution unit
+--	- Router = dispatches requests/messages to the correct handlers
+--	- Do NOT use Controller for server scripts unless you have a very unusual reason; Controller usually implies client orchestration
+
+
+--CONFIG SUFFIX RULES
+--	CORE
+--	- Config → Tunable values that change per game (numbers, toggles, limits)
+--	- Settings → User-facing or high-level toggles (UX, gameplay modes, accessibility)
+--	- Defaults → Fallback values when no data/config is provided
+
+--	DATA SHAPE
+--	- Schema → Defines structure/validation of data (types, required fields)
+--	- Template → Pre-filled structure used for cloning/initialization
+--	- Preset → Named configuration variant (Easy, Hard, VIP, etc.)
+
+--	BALANCING / GAME DESIGN
+--	- Balance → Economy, progression curves, scaling values
+--	- Rates → Probabilities, drop rates, multipliers
+--	- Limits → Caps, max/min values, constraints
+
+--	FEATURE-SPECIFIC
+--	- Rules → Game logic constraints (what is allowed/blocked)
+--	- Flags → Feature toggles / experiment switches (true/false gates)
+--	- Tuning → Fine adjustments for feel (timings, speeds, lerps)
+
+--	SYSTEM / INTERNAL
+--	- Mapping → Key → value mappings (ID to asset, name to config)
+--	- Registry → List of registered types, classes, or definitions
+--	- Manifest → Master list of what exists (features, modules, assets)
+
+--	CONTENT / STATIC
+--	- Definitions → Static objects (items, enemies, upgrades)
+--	- Catalog → Large lists of content entries (shop items, loot tables)
+--	- Pool → Random selection groups (used with weights)
+
+--	ADVANCED (USE SPARINGLY)
+--	- Profile → Grouped config set for a system or user type
+--	- Override → Explicit overrides of base config
+--	- Patch → Small targeted changes layered on top of base config
+
+-- TEMP RULES FOR THE BUILDING OF THE RIVET FRAMEWORK, VERY IMPORTANT RULES
+-- Scripts inside folders called OldCode are purely meant to study from, they are not considered parts of the framework, and are merely notes to study. 
+-- for building RIVET,  treat demo/testing-only items like that as GAME code going forward, even if they exercise RIVET systems.
+-- for building RIVET, any config that might need to be tweaked between games, instead of just once at the beginning or ocasionaly, but rather every game, should be placed in a config in Shared>CONFIG, if important enough, it should go in MasterConfig
+--
+-- Roll+Upgrade migration notes:
+--   - Active roll code lives in Shared.RIVET.Progression.Rolling, Server.RIVET.Progression.RollManager,
+--     and Client.RIVET.Progression.RollController.
+--   - Active upgrade code lives in Shared.RIVET.Progression.Upgrades, Server.RIVET.Progression.UpgradeManager,
+--     and Client.RIVET.Progression.UpgradeController.
+--   - Roll/upgrade tuning and sample content live in Shared.CONFIG.Progression.RollingConfig,
+--     Shared.CONFIG.Progression.UpgradeTreeConfig, Shared.CONFIG.Content.RollItemCatalog, and
+--     Shared.CONFIG.Content.RollAssetConfig.
+--   - Shared/Client/Server.RIVET.PublicLibraries.RollAndUpgrade.DELETE ME is archival only. Do not require
+--     or resurrect code from there unless the user explicitly asks to inspect the old imported library.

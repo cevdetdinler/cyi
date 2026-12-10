@@ -1,0 +1,73 @@
+-- GAME SPECIFIC AGENT RULES
+--  
+--  Mainstays (these rules stay across most games)
+--   - When writing code for the game, check all avaliable framework/RIVET systems to make sure you are not remaking something that already exists. 
+--   - When pulling utils/helpers etc or anything from framework code to be used in game code, make sure to always read the API attached to each module. 
+--	 - Any RemoteEvents, RemoteFunctions ETC go in ReplicatedStorage.Communication into its respective folder, if used for the framework/RIVET, in RIVET, if used for the game, in GAME. a reminder that the GAME folder gets cleared between games.
+--   - when a user asks for something to be created, first check if something of use exists in the framework/RIVET, if so use it. do this check BEFORE creating new stuff to avoid havind redundant systems
+--   - do not create remotes on runtime, if a remote event is needed, CREATE IT VIA MCP
+--   - In GAME MODE, if you discover that a bug or blocker is caused by RIVET/framework code, do not patch it immediately. Explain the framework issue, describe the smallest proposed patch and why it is needed, then ask for user approval before editing any RIVET/framework files. After approval, keep the patch scoped and clearly state that RIVET code was modified.
+--   - For GAME server scripts that should sync into Roblox as Script instances, use `.legacy.luau` instead of `.server.luau` unless the user explicitly asks otherwise. This avoids non-legacy RunContext warnings and duplicate/unintended execution behavior.
+--   - Do not assume the `.legacy.luau` rule applies to client scripts yet; verify the existing project pattern or ask first.
+--   - For every meaningful GAME change, add an entry to Server.GAME_OVERVIEW.GAME_CHANGELOG
+--     with version number, date, collaborator name, agent name, and edits made. Version format:
+--     pre-release/release.major.patch (first number flips to 1 at release, middle number is major
+--     versions, last number is small fixes). If the collaborator name is unknown, ask before
+--     finalizing the changelog entry.
+--   - For every meaningful RIVET/framework change OR any edit to AGENT_RULES_RVT, add an entry to
+--     Server.RIVET_OVERVIEW.RIVET_CHANGELOG with version number, date, collaborator name, agent name,
+--     and edits made, then bump the RIVET version in Server.RIVET_OVERVIEW. Documentation/rules-only
+--     edits still count. If the collaborator name is unknown, ask before finalizing the changelog entry.
+
+-- Per Game Rules go Below (clear under here when starting a new project)
+--
+-- ============================================================================================
+-- GAME: "Timberlike" (working title)   |   Baseline v0.0.1
+-- Read Server.GAME_OVERVIEW before planning or changing any game code. These rules are
+-- guardrails + conventions for a shared, multi-collaborator project. They are NOT final design
+-- mandates - the design is still being scoped (see GAME_OVERVIEW open questions).
+-- ============================================================================================
+--
+-- DESIGN GUARDRAILS
+--   - The core loop is the product: Gather -> Process -> Sell -> Upgrade -> Expand ->
+--     Defeat the Mega Tree -> Next Biome. Before building a feature, confirm it SUPPORTS the
+--     core loop instead of distracting from it. If it pulls players away, flag it to the user.
+--   - Keep things simple to understand. Avoid mechanics that add complexity without serving the
+--     loop. The doc explicitly wants to avoid the "too many distractions" problem of Timber 2.
+--
+-- STATUS / SCOPE DISCIPLINE
+--   - GAME_OVERVIEW tags every system [CONFIRMED] / [PROPOSED] / [TBD]. Only the core loop is
+--     CONFIRMED. Everything else is PROPOSED or TBD.
+--   - Do NOT lock content, balance, or hard dependencies on [TBD] items (final name, currency
+--     model, inventory model, MVP scope, biome names). Ask the user before treating a TBD/PROPOSED
+--     system as decided. When the user locks one, flip its tag in GAME_OVERVIEW and changelog it.
+--   - This is a collaborative codebase - never assume the next agent/session has memory of prior
+--     decisions. The context files are the shared source of truth; update them on every change.
+--
+-- TERMINOLOGY (use canonical names from GAME_OVERVIEW section 5 - do not invent synonyms)
+--   - "Mega Tree" = per-biome boss that gates the NEXT biome. NOT the same as the
+--     "SUPER Mega Tree", which is the server-wide world-event boss. Keep these distinct in code,
+--     UI, and docs.
+--   - Use the canonical plot/system names: Worker Hut, Merchant, Bee Hive, Fishing Dock,
+--     Farming Plot, Gem Mine, Golden Well, Mystery Shop, Crafting Station, Axe Upgrade Station.
+--   - "Currency" name is TBD; don't hardcode a final currency name into shared APIs without asking.
+--
+-- WORLD MODEL
+--   - Players have PRIVATE islands (own progression/save); the Center Island is a SHARED hub.
+--     Design systems with this split in mind (per-player state vs shared/world state).
+--   - Biomes hold pre-placed, materials-unlockable plots; refer to biomes generically
+--     (Biome 1, Biome 2, ...) until names are locked.
+--
+-- CODE / STRUCTURE CONVENTIONS (in addition to the mainstay rules above)
+--   - Game code lives in Client.GAME / Server.GAME / Shared.GAME. These folders are wiped between
+--     games. Per-game tunables/content/economy/profile keys go in Shared.CONFIG (survives).
+--   - GAME folder scaffolding is intentionally NOT pre-defined yet (concept-only baseline). When
+--     you build the first system, propose its folder placement and confirm with the user before
+--     committing to a structure other collaborators will follow.
+--   - Reuse RIVET first. Audit Server.RIVET_OVERVIEW and existing RIVET systems (Roll+Upgrade,
+--     Worker/economy-adjacent, data/profile, inventory, UX) BEFORE building new game systems, so
+--     you don't duplicate framework functionality.
+--   - Follow RIVET conventions for game code: TypeCase (PascalCase) naming, server-authoritative
+--     logic, pre-created remotes under ReplicatedStorage.Communication.GAME (never at runtime),
+--     and the suffix roles (Service/Controller/Manager/Utils/Handler/Factory) from AGENT_RULES_RVT.
+--   - GAME server scripts that sync as Script instances use `.legacy.luau` (per mainstay rules).
